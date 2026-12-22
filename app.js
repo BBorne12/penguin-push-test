@@ -10,6 +10,8 @@ const penguin = Object.hasOwn(PENGUINS, params.get('p')) ? params.get('p') : nul
 const name = PENGUINS[penguin] || 'the penguin';
 const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const registered = navigator.serviceWorker?.register('sw.js');
+registered?.catch(() => { /* shown by step() */ });
 let memory = {};
 
 // ---- the four places a page can keep a note
@@ -63,7 +65,14 @@ async function step() {
     box.replaceChildren(el('h2', 'No notifications here'), el('p', 'This browser can’t receive them. On an iPhone it needs iOS 16.4 or later.'), copyButton(null));
     return;
   }
-  const reg = await navigator.serviceWorker.ready;
+  let reg;
+  try {
+    await registered;
+    reg = await navigator.serviceWorker.ready;
+  } catch (e) {
+    box.replaceChildren(el('h2', 'Setup didn’t finish'), el('p', 'This browser wouldn’t start the part that receives notifications: ' + e.message, 'no'), copyButton(null, e.message));
+    return;
+  }
   const sub = await reg.pushManager.getSubscription();
   if (sub && Notification.permission === 'granted') return following(sub);
   const b = el('button', 'Follow ' + name);
@@ -114,6 +123,5 @@ navigator.serviceWorker?.addEventListener('message', e => {
   if (e.data.arrived) log();
   if (e.data.open && e.data.open !== location.href) location.href = e.data.open;
 });
-navigator.serviceWorker?.register('sw.js');
 show().catch(e => $('step').replaceChildren(el('p', 'Something went wrong: ' + e.message, 'no')));
 }
