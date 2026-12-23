@@ -1,4 +1,4 @@
-# Penguin push test
+# Penguin phone test
 
-A throwaway page for testing phone notifications, and what an iPhone home-screen app remembers.
-The penguin is made up. This isn't the real game, and it will be deleted after testing.
+A throwaway page for trying the parts of a web app that depend on the phone: location, camera, scanning, home screen and notifications.
+This isn’t the real game. Nothing you do on it leaves your phone unless you copy the results yourself. It will be deleted after testing.
